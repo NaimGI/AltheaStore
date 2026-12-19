@@ -1,0 +1,108 @@
+@model AdminSettingsViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Store video";
+    ViewData["Active"] = "settings";
+    var hasVideo = !string.IsNullOrWhiteSpace(Model.Settings.VideoUrl);
+    var videoType = "video/mp4";
+    if (hasVideo)
+    {
+        var videoPath = Model.Settings.VideoUrl.Split('?', '#')[0];
+        videoType = System.IO.Path.GetExtension(videoPath).ToLowerInvariant() switch
+        {
+            ".webm" => "video/webm",
+            ".ogv" => "video/ogg",
+            _ => "video/mp4"
+        };
+    }
+}
+
+<div class="settings-grid">
+    <section class="admin-card">
+        <div class="card-head-row">
+            <div>
+                <h2 class="card-title">Storefront video</h2>
+                <p class="card-sub">One single video, shown on the home page and in the “How to Use Our Products” block on every product page.</p>
+            </div>
+            @if (hasVideo)
+            {
+                <span class="pill ok">Published</span>
+            }
+            else
+            {
+                <span class="pill out">Not uploaded</span>
+            }
+        </div>
+
+        @if (hasVideo)
+        {
+            <div class="video-preview">
+                <video controls playsinline preload="metadata" aria-label="@Model.Settings.VideoTitle">
+                    <source src="@Model.Settings.VideoUrl" type="@videoType" />
+                    Your browser does not support embedded video.
+                </video>
+            </div>
+            <div class="video-meta">
+                <span class="cell-sub">Current file: <strong>@Model.VideoFileName</strong></span>
+                @if (Model.Settings.UpdatedAtUtc.HasValue)
+                {
+                    <span class="cell-sub">Updated @Model.Settings.UpdatedAtUtc.Value.ToLocalTime().ToString("MMM d, yyyy · HH:mm")</span>
+                }
+            </div>
+
+            <form method="post" asp-action="RemoveVideo" class="video-remove-form" onsubmit="return confirm('Remove the video from the storefront?');">
+                <button class="btn-admin btn-admin--danger" type="submit">Remove video</button>
+            </form>
+        }
+        else
+        {
+            <div class="video-empty">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+                    <rect x="2.5" y="5" width="14" height="14" rx="2.5" />
+                    <path d="m16.5 10 5-3v10l-5-3" stroke-linejoin="round" />
+                </svg>
+                <strong>No video uploaded yet</strong>
+                <span>The storefront video block stays hidden on the home and product pages until you upload one.</span>
+            </div>
+        }
+
+        <form method="post" asp-action="UploadVideo" enctype="multipart/form-data" class="upload-form">
+            <div class="admin-field">
+                <label for="video">@(hasVideo ? "Replace video" : "Upload video")</label>
+                <input id="video" name="video" type="file" accept="video/mp4,video/webm,video/ogg,.mp4,.webm,.ogv" required data-video-input data-max-mb="80" />
+                <span class="field-hint">MP4, WebM or OGV · up to 80 MB. Uploading a new file replaces the current video automatically.</span>
+                <span class="field-hint" data-video-chosen></span>
+                <span class="field-error" data-video-error></span>
+            </div>
+            <button class="btn-admin" type="submit">@(hasVideo ? "Upload & replace video" : "Upload video")</button>
+        </form>
+    </section>
+
+    <section class="admin-card">
+        <h2 class="card-title">Video block text</h2>
+        <p class="card-sub">These words appear beside the video on every product page.</p>
+
+        <form method="post" asp-action="SaveDetails" class="details-form">
+            <div class="admin-field">
+                <label for="videoTitle">Heading</label>
+                <input id="videoTitle" name="videoTitle" type="text" value="@Model.Settings.VideoTitle" maxlength="80" required />
+                <span class="field-hint">Up to 80 characters. Default: “How to Use Our Products”.</span>
+            </div>
+            <div class="admin-field">
+                <label for="videoText">Description</label>
+                <textarea id="videoText" name="videoText" rows="5" maxlength="400" placeholder="A short introduction to the video.">@Model.Settings.VideoText</textarea>
+                <span class="field-hint">Up to 400 characters. Shown under the heading next to the video.</span>
+            </div>
+            <button class="btn-admin" type="submit">Save text</button>
+        </form>
+
+        <div class="video-tips">
+            <h3>Tips for a great video</h3>
+            <ul>
+                <li>Use a vertical or square clip — it fills the left half of the block neatly.</li>
+                <li>Keep it short: 20 – 60 seconds works best for a routine demo.</li>
+                <li>MP4 (H.264) gives the widest browser support.</li>
+            </ul>
+        </div>
+    </section>
+</div>

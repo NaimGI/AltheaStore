@@ -1,0 +1,148 @@
+@model TrackOrderViewModel
+
+<div class="page-hero">
+    <div class="shell">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a asp-controller="Home" asp-action="Index">Home</a>
+            <span>/</span>
+            <span>Track Order</span>
+        </nav>
+        <span class="eyebrow">ORDER STATUS</span>
+        <h1>Track Your Order</h1>
+        <p>Enter your order number to see the latest status, items and delivery details.</p>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="shell">
+        <div class="track-layout">
+            <form class="track-form" asp-controller="Pages" asp-action="TrackOrder" method="get">
+                <label for="order">Order number</label>
+                <div class="track-form__row">
+                    <input id="order" name="order" value="@Model.Query" placeholder="ALT-261218-1234" maxlength="40" autocomplete="off" required />
+                    <button class="btn btn--rose" type="submit">Track order</button>
+                </div>
+                <p class="track-form__hint">You will find your order number on the confirmation page after checkout (it starts with <strong>ALT-</strong>).</p>
+            </form>
+
+            @if (Model.Searched)
+            {
+                if (Model.Order is not null)
+                {
+                    var order = Model.Order;
+                    var statusClass = order.Status.ToString().ToLowerInvariant();
+                    var isRejected = order.Status == OrderStatus.Rejected;
+                    var isConfirmed = order.Status == OrderStatus.Confirmed;
+                    <article class="track-result">
+                        <header class="track-result__head">
+                            <div>
+                                <span class="eyebrow">ORDER</span>
+                                <h2>@order.OrderNumber</h2>
+                                <p>Placed @order.CreatedAt.ToLocalTime().ToString("MMMM d, yyyy · HH:mm")</p>
+                            </div>
+                            <span class="pill @statusClass">@order.Status</span>
+                        </header>
+
+                        <div class="track-steps" aria-label="Order progress">
+                            <div class="track-step is-done">
+                                <span class="track-step__dot">✓</span>
+                                <div>
+                                    <strong>Order placed</strong>
+                                    <small>@order.CreatedAt.ToLocalTime().ToString("MMM d, HH:mm")</small>
+                                </div>
+                            </div>
+                            <div class="track-step @(isRejected ? "is-rejected" : "") @(order.Status == OrderStatus.Pending ? "" : "is-done")">
+                                <span class="track-step__dot">@(isRejected ? "×" : order.Status == OrderStatus.Pending ? "2" : "✓")</span>
+                                <div>
+                                    <strong>@(isRejected ? "Order rejected" : "Order confirmed")</strong>
+                                    <small>@(order.Status == OrderStatus.Pending ? "Awaiting review" : order.UpdatedAt.HasValue ? order.UpdatedAt.Value.ToLocalTime().ToString("MMM d, HH:mm") : "Reviewed")</small>
+                                </div>
+                            </div>
+                            <div class="track-step @(isConfirmed ? "is-done" : "")">
+                                <span class="track-step__dot">@(isConfirmed ? "✓" : "3")</span>
+                                <div>
+                                    <strong>Handed to delivery</strong>
+                                    <small>@(isConfirmed ? "On its way — 2 to 5 business days" : "After confirmation")</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p class="track-message">
+                            @if (order.Status == OrderStatus.Pending)
+                            {
+                                <span>Your order has been received and is waiting for confirmation. Our team will review it shortly and contact you at <strong>@order.Email</strong> if needed.</span>
+                            }
+                            else if (order.Status == OrderStatus.Confirmed)
+                            {
+                                <span>Your order is confirmed and has been handed to our delivery partner. Please have <strong>@($"${order.Total:0.00}")</strong> ready in cash on delivery.</span>
+                            }
+                            else
+                            {
+                                <span>We're sorry — this order could not be confirmed. Any reserved items have been released. Please <a asp-controller="Pages" asp-action="Contact">contact our team</a> if you have any questions.</span>
+                            }
+                        </p>
+
+                        <div class="track-grid">
+                            <div>
+                                <h3>Delivering to</h3>
+                                <p>@order.CustomerName<br />@order.Address<br />@order.City@(string.IsNullOrWhiteSpace(order.PostalCode) ? "" : $" {order.PostalCode}")<br />@order.Country<br />@order.Phone</p>
+                            </div>
+                            <div>
+                                <h3>Payment</h3>
+                                <p>Cash on delivery</p>
+                                @if (!string.IsNullOrWhiteSpace(order.Notes))
+                                {
+                                    <h3>Notes</h3>
+                                    <p>@order.Notes</p>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="track-items">
+                            @foreach (var item in order.Items)
+                            {
+                                <div class="mini-line">
+                                    <div class="mini-thumb">
+                                        <img src="@item.ImageUrl" alt="@item.ProductName" />
+                                        <span>@item.Quantity</span>
+                                    </div>
+                                    <div class="mini-info">
+                                        <strong>@item.ProductName</strong>
+                                        <span>@($"${item.UnitPrice:0.00}") each</span>
+                                    </div>
+                                    <span class="mini-price">@($"${item.UnitPrice * item.Quantity:0.00}")</span>
+                                </div>
+                            }
+                            <div class="summary-row">
+                                <span>Subtotal</span>
+                                <strong>@($"${order.Subtotal:0.00}")</strong>
+                            </div>
+                            <div class="summary-row">
+                                <span>Shipping</span>
+                                <strong>@(order.Shipping == 0 ? "Free" : $"${order.Shipping:0.00}")</strong>
+                            </div>
+                            <div class="summary-total">
+                                <span>Total</span>
+                                <strong>@($"${order.Total:0.00}")</strong>
+                            </div>
+                        </div>
+
+                        <div class="track-actions">
+                            <a class="btn btn--rose" asp-controller="Shop" asp-action="Index" asp-route-slug="all-products">Continue shopping</a>
+                            <a class="btn btn--ghost" asp-controller="Pages" asp-action="Contact">Need help with this order?</a>
+                        </div>
+                    </article>
+                }
+                else
+                {
+                    <div class="empty-state empty-state--box track-empty">
+                        <span class="eyebrow">NOT FOUND</span>
+                        <h2>We couldn't find that order</h2>
+                        <p>No order matches “@Model.Query”. Check the order number and try again, or contact our team and we'll be happy to help.</p>
+                        <a class="btn btn--ghost" asp-controller="Pages" asp-action="Contact">Contact us</a>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>

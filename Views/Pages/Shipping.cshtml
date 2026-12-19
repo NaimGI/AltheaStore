@@ -1,0 +1,60 @@
+@{
+    ViewData["Title"] = "Shipping Info";
+}
+
+<div class="page-hero">
+    <div class="shell">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a asp-controller="Home" asp-action="Index">Home</a>
+            <span>/</span>
+            <span>Shipping Info</span>
+        </nav>
+        <span class="eyebrow">DELIVERY</span>
+        <h1>Shipping Info</h1>
+        <p>Simple, tracked delivery with cash on delivery available on every order.</p>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="shell">
+        <div class="prose">
+            <div class="value-cards">
+                <div class="value-card">
+                    <h3>Free shipping over $45</h3>
+                    <p>Orders of $45 or more ship free. Below that, a flat shipping fee of $5.95 is added at checkout.</p>
+                </div>
+                <div class="value-card">
+                    <h3>2 – 5 business days</h3>
+                    <p>Once your order is confirmed, it is prepared and handed to our delivery partner. Most parcels arrive within 2 to 5 business days.</p>
+                </div>
+                <div class="value-card">
+                    <h3>Cash on delivery</h3>
+                    <p>Pay in cash when your parcel arrives. No card details are collected online.</p>
+                </div>
+            </div>
+
+            <h2>How delivery works</h2>
+            <ol>
+                <li><strong>You place your order.</strong> Once submitted, your order is marked as <em>Pending</em> and the items are reserved for you.</li>
+                <li><strong>Our team confirms it.</strong> We review the order and confirm it — usually within a few hours on business days. Confirmed orders are handed to our courier partner for delivery.</li>
+                <li><strong>Your parcel is on its way.</strong> Delivery is made to the address you entered at checkout. Please make sure your phone number is correct so the courier can reach you.</li>
+                <li><strong>You pay on arrival.</strong> Hand the exact amount to the courier when your order is delivered.</li>
+            </ol>
+
+            <h2>Tracking your order</h2>
+            <p>You can check the current status of any order on the <a asp-controller="Pages" asp-action="TrackOrder">Track Order</a> page using the order number shown after checkout (it starts with <strong>ALT-</strong>).</p>
+
+            <h2>Delivery notes</h2>
+            <ul>
+                <li>Delivery is available to the address you provide during checkout. Double-check your city, postal code and phone number before placing the order.</li>
+                <li>If our team cannot reach you to confirm an order, it may be rejected and the reserved stock released.</li>
+                <li>Delivery times are estimates and may be affected by weekends, public holidays or local courier delays.</li>
+            </ul>
+
+            <div class="prose-actions">
+                <a class="btn btn--rose" asp-controller="Pages" asp-action="TrackOrder">Track an order</a>
+                <a class="btn btn--ghost" asp-controller="Pages" asp-action="Contact">Ask a question</a>
+            </div>
+        </div>
+    </div>
+</div>

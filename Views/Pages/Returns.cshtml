@@ -1,0 +1,60 @@
+@{
+    ViewData["Title"] = "Returns";
+}
+
+<div class="page-hero">
+    <div class="shell">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a asp-controller="Home" asp-action="Index">Home</a>
+            <span>/</span>
+            <span>Returns</span>
+        </nav>
+        <span class="eyebrow">30-DAY RETURNS</span>
+        <h1>Returns</h1>
+        <p>Changed your mind or received something not quite right? We keep returns simple.</p>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="shell">
+        <div class="prose">
+            <div class="value-cards">
+                <div class="value-card">
+                    <h3>30 days</h3>
+                    <p>You have 30 days from the delivery date to request a return.</p>
+                </div>
+                <div class="value-card">
+                    <h3>Unopened items</h3>
+                    <p>Products should be unopened, unused and in their original packaging.</p>
+                </div>
+                <div class="value-card">
+                    <h3>Damaged parcels</h3>
+                    <p>If an item arrives damaged, contact us within 48 hours with a photo and we will make it right.</p>
+                </div>
+            </div>
+
+            <h2>How to request a return</h2>
+            <ol>
+                <li>Email <a href="mailto:support@althea-cosmetics.com">support@althea-cosmetics.com</a> within 30 days of delivery.</li>
+                <li>Include your <strong>order number</strong> (it starts with ALT-), the item(s) you wish to return and the reason.</li>
+                <li>Our team will reply with return instructions. Please do not send items back before receiving these instructions.</li>
+                <li>Once we receive and inspect the returned item, we will arrange your refund or replacement.</li>
+            </ol>
+
+            <h2>What cannot be returned</h2>
+            <ul>
+                <li>Opened or used products, unless they arrived damaged or faulty.</li>
+                <li>Items returned without a return request or outside the 30-day window.</li>
+                <li>Free promotional items or gifts, unless the qualifying order is also returned.</li>
+            </ul>
+
+            <h2>Refunds</h2>
+            <p>Because orders are paid by cash on delivery, refunds for returned items are arranged by our team once the return is approved — typically by bank transfer or store credit. If you received the wrong or a damaged product, we will also cover the return postage.</p>
+
+            <div class="prose-actions">
+                <a class="btn btn--rose" asp-controller="Pages" asp-action="Contact">Start a return</a>
+                <a class="btn btn--ghost" asp-controller="Pages" asp-action="Faq">Read the FAQ</a>
+            </div>
+        </div>
+    </div>
+</div>

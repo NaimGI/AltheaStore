@@ -1,0 +1,50 @@
+@model SiteSettings
+@if (!string.IsNullOrWhiteSpace(Model.VideoUrl))
+{
+    var videoPath = Model.VideoUrl.Split('?', '#')[0];
+    var extension = System.IO.Path.GetExtension(videoPath).ToLowerInvariant();
+    var videoType = extension switch
+    {
+        ".webm" => "video/webm",
+        ".ogv" => "video/ogg",
+        _ => "video/mp4"
+    };
+    var title = string.IsNullOrWhiteSpace(Model.VideoTitle) ? "How to Use Our Products" : Model.VideoTitle;
+    var isLashProduct = ViewData["IsLashProduct"] as bool? == true;
+
+    <section class="video-section" aria-labelledby="video-title">
+        <div class="shell">
+            <div class="video-card">
+                <div class="video-card__media">
+                    <video controls autoplay muted loop playsinline preload="metadata" aria-label="@title">
+                        <source src="@Model.VideoUrl" type="@videoType" />
+                        Your browser does not support embedded video.
+                    </video>
+                </div>
+                <div class="video-card__content">
+                    <h2 id="video-title">@title</h2>
+                    @if (!string.IsNullOrWhiteSpace(Model.VideoText))
+                    {
+                        <p>@Model.VideoText</p>
+                    }
+                    @if (isLashProduct)
+                    {
+                        <ul class="video-steps">
+                            <li>Start with clean, dry lashes and brows</li>
+                            <li>Apply once or twice a day along the lash line and brow roots</li>
+                            <li>Use consistently and expect visible results within 28 days</li>
+                        </ul>
+                    }
+                    else
+                    {
+                        <ul class="video-steps">
+                            <li>Cleanse gently with a low-pH gel or balm</li>
+                            <li>Treat calmly with your serum or mist</li>
+                            <li>Seal and protect with cream and SPF</li>
+                        </ul>
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+}

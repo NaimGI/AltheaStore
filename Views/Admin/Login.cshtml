@@ -1,0 +1,35 @@
+@model LoginViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Admin sign in";
+}
+
+<div class="auth-card">
+    <span class="eyebrow">ADMIN CONSOLE</span>
+    <h1>Welcome back</h1>
+    <p>Sign in to manage products, the storefront video and customer orders.</p>
+
+    <form method="post" asp-controller="Admin" asp-action="Login" asp-route-returnUrl="@ViewBag.ReturnUrl" class="auth-form">
+        <div class="field">
+            <label asp-for="Username">Username</label>
+            <input asp-for="Username" autocomplete="username" autofocus required />
+            <span asp-validation-for="Username" class="field-error"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Password">Password</label>
+            <input asp-for="Password" autocomplete="current-password" required />
+            <span asp-validation-for="Password" class="field-error"></span>
+        </div>
+
+        <label class="check">
+            <input asp-for="RememberMe" />
+            <span>Keep me signed in</span>
+        </label>
+
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+        <button class="btn btn--rose btn--block" type="submit">Sign in</button>
+    </form>
+
+    <a class="auth-back" asp-controller="Home" asp-action="Index">← Back to store</a>
+</div>

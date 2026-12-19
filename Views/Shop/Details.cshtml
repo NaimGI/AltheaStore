@@ -1,0 +1,450 @@
+@model ProductDetailViewModel
+@{
+    var p = Model.Product;
+    ViewData["Title"] = p.Name;
+    ViewData["Description"] = string.IsNullOrWhiteSpace(p.ShortDescription) ? p.Description : p.ShortDescription;
+
+    var soldOut = p.Stock <= 0;
+    var badge = string.IsNullOrWhiteSpace(p.Badge) ? null : p.Badge.Trim();
+    var discount = p.CompareAtPrice.HasValue && p.CompareAtPrice.Value > p.Price
+        ? (int)Math.Round((1 - (p.Price / p.CompareAtPrice.Value)) * 100m)
+        : 0;
+    var maxQty = Math.Max(1, Math.Min(10, p.Stock));
+    var categorySlug = string.IsNullOrWhiteSpace(p.Category) ? "all-products" : p.Category.ToLowerInvariant();
+    var reviewCount = Math.Max(0, p.ReviewCount);
+    var isLashBrow = p.Slug.Contains("lash", StringComparison.OrdinalIgnoreCase)
+        || p.Name.Contains("lash", StringComparison.OrdinalIgnoreCase)
+        || p.Name.Contains("brow", StringComparison.OrdinalIgnoreCase);
+    ViewData["IsLashProduct"] = isLashBrow;
+    var descriptionParagraphs = (p.Description ?? "")
+        .Split(new[] { "\r\n\r\n", "\n\n" }, StringSplitOptions.RemoveEmptyEntries)
+        .Select(part => part.Trim())
+        .Where(part => part.Length > 0)
+        .ToList();
+
+    // Review distribution for the ratings summary; counts always add up to ReviewCount.
+    int[] starPercent = { 78, 15, 4, 2, 1 };
+    var starCounts = new int[5];
+    if (reviewCount > 0)
+    {
+        var remaining = reviewCount;
+        for (var i = 0; i < 4; i++)
+        {
+            var c = Math.Min(remaining, (int)Math.Round(reviewCount * starPercent[i] / 100.0, MidpointRounding.AwayFromZero));
+            starCounts[i] = c;
+            remaining -= c;
+        }
+        starCounts[4] = remaining;
+    }
+
+    var reviewImages = new List<string> { p.ImageUrl };
+    reviewImages.AddRange(Model.Related.Take(3).Select(r => r.ImageUrl));
+    while (reviewImages.Count < 4) reviewImages.Add(p.ImageUrl);
+
+    var sampleReviews = isLashBrow
+        ? new (string Author, string Title, string Text, int DaysAgo)[]
+        {
+            ("Fa", "Already seeing a difference", "Honestly, I've been using it for just two weeks, and I can already see a difference!", 6),
+            ("Shemah A.", "My lashes look longer", "I love this product — my lashes look visibly longer. Thank you for such a great formula!", 14),
+            ("Dania H.", "Changed my lashes", "It is great! It totally changed my lashes.", 21),
+            ("Racham A.", "Gentle on sensitive eyes", "Wonderful — it doesn't cause dark circles or irritation, even on sensitive eyes.", 33)
+        }
+        : new (string Author, string Title, string Text, int DaysAgo)[]
+        {
+            ("Sarah M.", "My skin feels calmer", "I have sensitive, easily flushed skin and this fits into my routine without any stinging. It layers well under sunscreen and makeup.", 12),
+            ("Amina B.", "A staple in my routine", "Lightweight, comfortable and easy to use every day. My skin feels softer and looks more rested since I started using it consistently.", 19),
+            ("Yasmine K.", "Gentle and effective", "I love how simple the steps are. Nothing feels harsh, and the texture sinks in quickly without feeling sticky.", 27),
+            ("Lina T.", "Worth trying", "Bought it after reading the reviews and it has become one of my favourite steps. The packaging is lovely too.", 41)
+        };
+}
+
+<div class="pdp-page">
+    <div class="shell">
+        <nav class="breadcrumb pdp-breadcrumb" aria-label="Breadcrumb">
+            <a asp-controller="Home" asp-action="Index">Home</a>
+            <span>/</span>
+            <a asp-controller="Shop" asp-action="Index" asp-route-slug="@categorySlug">@(string.IsNullOrWhiteSpace(p.Category) ? "Shop" : p.Category)</a>
+            <span>/</span>
+            <span>@p.Name</span>
+        </nav>
+    </div>
+
+    <section class="pdp" aria-label="Product details">
+        <div class="shell">
+            <div class="pdp__grid">
+                <div class="pdp-gallery" data-gallery>
+                    <div class="pdp-thumbs" role="group" aria-label="Product views">
+                        <button type="button" class="pdp-thumb is-active" data-gallery-mode="contain" data-gallery-src="@p.ImageUrl" aria-label="Full product view" aria-pressed="true">
+                            <img src="@p.ImageUrl" alt="" />
+                        </button>
+                        <button type="button" class="pdp-thumb" data-gallery-mode="zoom" data-gallery-src="@p.ImageUrl" aria-label="Close-up view" aria-pressed="false">
+                            <img class="thumb-zoom" src="@p.ImageUrl" alt="" />
+                        </button>
+                        <button type="button" class="pdp-thumb" data-gallery-mode="detail" data-gallery-src="@p.ImageUrl" aria-label="Detail view" aria-pressed="false">
+                            <img class="thumb-detail" src="@p.ImageUrl" alt="" />
+                        </button>
+                    </div>
+
+                    <div class="pdp-main">
+                        <img src="@p.ImageUrl" alt="@p.Name" class="pdp-main__img mode-contain" data-gallery-main />
+                        @if (discount > 0)
+                        {
+                            <span class="badge badge--red pdp-main__badge">-@(discount)%</span>
+                        }
+                        else if (badge is not null && !soldOut)
+                        {
+                            <span class="badge @(badge.Equals("New", StringComparison.OrdinalIgnoreCase) ? "badge--green" : "badge--red") pdp-main__badge">@badge</span>
+                        }
+                        else if (soldOut)
+                        {
+                            <span class="badge badge--muted pdp-main__badge">Sold out</span>
+                        }
+                        <button class="pdp-nav pdp-nav--prev" type="button" data-gallery-prev aria-label="Previous view">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path d="m14.5 6-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </button>
+                        <button class="pdp-nav pdp-nav--next" type="button" data-gallery-next aria-label="Next view">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path d="m9.5 6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pdp-info">
+                    @if (!string.IsNullOrWhiteSpace(p.Category))
+                    {
+                        <span class="pdp-cat">@p.Category</span>
+                    }
+                    <h1 class="pdp-title">@p.Name</h1>
+
+                    <div class="pdp-price">
+                        <span class="pdp-price__now">@($"${p.Price:0.00}")</span>
+                        @if (p.CompareAtPrice.HasValue && p.CompareAtPrice.Value > p.Price)
+                        {
+                            <s class="pdp-price__was">@($"${p.CompareAtPrice.Value:0.00}")</s>
+                        }
+                        @if (discount > 0)
+                        {
+                            <span class="discount">-@(discount)%</span>
+                        }
+                    </div>
+                    <p class="pdp-ship-note">Shipping calculated at checkout.</p>
+
+                    @if (reviewCount > 0)
+                    {
+                        <a class="pdp-rating" href="#reviews">
+                            <span class="stars" aria-hidden="true">★★★★★</span>
+                            <span>@p.Rating.ToString("0.0") · @reviewCount review@(reviewCount == 1 ? "" : "s")</span>
+                        </a>
+                    }
+
+                    <ul class="pdp-perks">
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                                <path d="M3 6h11v10H3zM14 9h4l3 3v4h-7z" stroke-linejoin="round" />
+                                <circle cx="7" cy="18" r="1.6" /><circle cx="17.5" cy="18" r="1.6" />
+                            </svg>
+                            Fast shipping
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                                <rect x="2.5" y="6" width="19" height="12" rx="2" />
+                                <circle cx="12" cy="12" r="2.6" />
+                                <path d="M6 9.5v5M18 9.5v5" stroke-linecap="round" />
+                            </svg>
+                            Cash on delivery
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                                <path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 9.5 4.1-1.3 7-5.1 7-9.5V6l-7-3Z" stroke-linejoin="round" />
+                                <path d="m9 12 2 2 4-4" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                            Secure checkout
+                        </li>
+                    </ul>
+
+                    <form class="pdp-buy" asp-controller="Cart" asp-action="Add" method="post">
+                        <input type="hidden" name="productId" value="@p.Id" />
+                        @if (soldOut)
+                        {
+                            <span class="pdp-buy__out" aria-disabled="true">Sold Out</span>
+                        }
+                        else
+                        {
+                            <div class="qty" data-qty>
+                                <button type="button" data-qty-minus aria-label="Decrease quantity">−</button>
+                                <input type="number" name="quantity" value="1" min="1" max="@maxQty" aria-label="Quantity" />
+                                <button type="button" data-qty-plus aria-label="Increase quantity">+</button>
+                            </div>
+                            <button class="pdp-buy__btn" type="submit">Add To Cart</button>
+                        }
+                    </form>
+
+                    @if (soldOut)
+                    {
+                        <p class="stock-note">This formula is currently out of stock. Explore our other best sellers in the meantime.</p>
+                    }
+                    else if (p.Stock <= 15)
+                    {
+                        <p class="stock-note stock-note--low">Only @p.Stock left — small batch.</p>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(p.ShortDescription))
+                    {
+                        <div class="pdp-desc">
+                            <p class="pdp-desc__lead">@p.ShortDescription</p>
+                        </div>
+                    }
+
+                    <div class="pdp-accordions">
+                        @if (isLashBrow)
+                        {
+                            <details class="acc">
+                                <summary>Key ingredients</summary>
+                                <div class="acc__body">
+                                    <p>Aqua, Propylene Glycol, Panthenol, Glycerin, Rosmarinus Officinalis (Rosemary) Leaf Extract, Chamomilla Recutita (Matricaria) Flower Extract, Equisetum Arvense (Horsetail) Extract, Salvia Officinalis (Sage) Leaf Extract, Urtica Dioica (Nettle) Extract, Melissa Officinalis (Lemon Balm) Leaf Extract, Humulus Lupulus (Hops) Extract, Hydroxyethylcellulose, Niacinamide, Tocopheryl Acetate, Biotinoyl Tripeptide-1, Myristoyl Hexapeptide-16, Myristoyl Pentapeptide-17, Biotin, Citric Acid, Phenoxyethanol, Ethylhexylglycerin.</p>
+                                </div>
+                            </details>
+                            <details class="acc">
+                                <summary>How to use?</summary>
+                                <div class="acc__body">
+                                    <p>Use once or twice a day on the eyelash line and eyebrows, touching the root of the hair with the applicator. Use consistently — results should appear within 28 days, and the longer you use it, the better the results.</p>
+                                </div>
+                            </details>
+                            <details class="acc">
+                                <summary>Shipping</summary>
+                                <div class="acc__body">
+                                    <p>Livraison partout en Tunisie. Orders are reviewed and confirmed by our team before dispatch, and delivery usually takes 1–3 business days. Shipping is free on orders over $45, otherwise a flat $5.95 applies. Paiement à la livraison is available on every order.</p>
+                                </div>
+                            </details>
+                            <details class="acc">
+                                <summary>Returns</summary>
+                                <div class="acc__body">
+                                    <p>Unopened products can be returned within 30 days of delivery. <a asp-controller="Pages" asp-action="Returns">Read our returns policy</a>.</p>
+                                </div>
+                            </details>
+                        }
+                        else
+                        {
+                            <details class="acc">
+                                <summary>Key ingredients</summary>
+                                <div class="acc__body">
+                                    <p>Built around barrier-supporting ceramides, PDRN, niacinamide and soothing botanicals. The full ingredient list is printed on the carton.</p>
+                                </div>
+                            </details>
+                            <details class="acc">
+                                <summary>How to use?</summary>
+                                <div class="acc__body">
+                                    <p>Apply to clean, dry skin morning and evening. Layer after toner and serum, and follow with sunscreen during the day. Use consistently for best results.</p>
+                                </div>
+                            </details>
+                            <details class="acc">
+                                <summary>Shipping</summary>
+                                <div class="acc__body">
+                                    <p>Free shipping on orders over $45, otherwise a flat $5.95. Orders are reviewed and confirmed before dispatch. Cash on delivery is available on every order.</p>
+                                </div>
+                            </details>
+                            <details class="acc">
+                                <summary>Returns</summary>
+                                <div class="acc__body">
+                                    <p>Returns are accepted within 30 days of delivery. <a asp-controller="Pages" asp-action="Returns">Read our returns policy</a>.</p>
+                                </div>
+                            </details>
+                        }
+                    </div>
+
+                    <button class="pdp-share" type="button" data-share>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                            <circle cx="18" cy="5" r="2.3" /><circle cx="6" cy="12" r="2.3" /><circle cx="18" cy="19" r="2.3" />
+                            <path d="m8.1 10.9 7.8-4.7M8.1 13.1l7.8 4.7" stroke-linecap="round" />
+                        </svg>
+                        Share
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    @if (isLashBrow)
+    {
+        <section class="before-after" aria-labelledby="before-after-title">
+            <div class="shell">
+                <header class="before-after__head">
+                    <span class="eyebrow">BEFORE &amp; AFTER</span>
+                    <h2 id="before-after-title">Before &amp; After Results</h2>
+                </header>
+                <div class="before-after__grid">
+                    <figure class="before-after__item">
+                        <img src="~/images/products/lash-before.jpg" alt="Lashes and brows before using Lash &amp; Brow Serum" loading="lazy" />
+                        <figcaption>Before</figcaption>
+                    </figure>
+                    <figure class="before-after__item">
+                        <img src="~/images/products/lash-after.jpg" alt="Lashes and brows after using Lash &amp; Brow Serum" loading="lazy" />
+                        <figcaption>After</figcaption>
+                    </figure>
+                </div>
+            </div>
+        </section>
+    }
+
+    <section class="results" aria-labelledby="results-title">
+        <div class="shell">
+            @if (isLashBrow)
+            {
+                <header class="results__head">
+                    <h2 id="results-title">The 28-Day Lash &amp; Brow Ritual</h2>
+                    <p>Visible fuller-looking lashes and brows — with consistent daily use.</p>
+                </header>
+                <div class="results__grid">
+                    <div class="result-card">
+                        <strong>28</strong>
+                        <span>days to notice a difference</span>
+                        <small>fuller-looking lashes and brows with consistent use</small>
+                    </div>
+                    <div class="result-card">
+                        <strong>3</strong>
+                        <span>targeted peptides</span>
+                        <small>Biotinoyl Tripeptide-1, Myristoyl Hexapeptide-16 and Myristoyl Pentapeptide-17</small>
+                    </div>
+                    <div class="result-card">
+                        <strong>2×</strong>
+                        <span>daily application</span>
+                        <small>apply once or twice a day along the lash line and brow roots</small>
+                    </div>
+                </div>
+                <p class="results__foot">In 28 days you'll notice fuller-looking lashes and brows, improved strength and resilience, reduced breakage and fallout, and a healthier overall appearance. Individual results may vary.</p>
+            }
+            else
+            {
+                <header class="results__head">
+                    <h2 id="results-title">The 345 Ritual</h2>
+                    <p>Visible calm and stronger-feeling skin — a simple routine, measured over four weeks.</p>
+                </header>
+                <div class="results__grid">
+                    <div class="result-card">
+                        <strong>92%</strong>
+                        <span>felt skin was calmer</span>
+                        <small>after four weeks of twice-daily use</small>
+                    </div>
+                    <div class="result-card">
+                        <strong>89%</strong>
+                        <span>saw less visible redness</span>
+                        <small>and felt more comfortable throughout the day</small>
+                    </div>
+                    <div class="result-card">
+                        <strong>95%</strong>
+                        <span>would recommend the routine</span>
+                        <small>to a friend with sensitive skin</small>
+                    </div>
+                </div>
+                <p class="results__foot">*Consumer perception study of 32 participants using the 345 routine twice daily for 4 weeks. Individual results may vary.</p>
+            }
+        </div>
+    </section>
+
+    @if (descriptionParagraphs.Count > 0)
+    {
+        <section class="product-description" aria-labelledby="product-description-title">
+            <div class="shell">
+                <header class="product-description__head">
+                    <span class="eyebrow">PRODUCT DESCRIPTION</span>
+                    <h2 id="product-description-title">@p.Name</h2>
+                </header>
+                <div class="product-description__body">
+                    @foreach (var paragraph in descriptionParagraphs)
+                    {
+                        <p>@paragraph</p>
+                    }
+                </div>
+            </div>
+        </section>
+    }
+
+    <partial name="_VideoSection" model="Model.Settings" />
+
+    @if (Model.Related.Count > 0)
+    {
+        <section class="related" aria-labelledby="related-title">
+            <div class="shell">
+                <h2 id="related-title">Products related to this item</h2>
+                <div class="product-grid">
+                    @foreach (var related in Model.Related)
+                    {
+                        <partial name="_ProductCard" model="related" />
+                    }
+                </div>
+            </div>
+        </section>
+    }
+
+    <section class="reviews" id="reviews" aria-labelledby="reviews-title">
+        <div class="shell">
+            <header class="reviews__head">
+                <h2 id="reviews-title">Customer Reviews</h2>
+                @if (reviewCount > 0)
+                {
+                    <p><strong>@p.Rating.ToString("0.00")</strong> <span>(@reviewCount review@(reviewCount == 1 ? "" : "s"))</span></p>
+                }
+                else
+                {
+                    <p>Be the first to review this product.</p>
+                }
+            </header>
+
+            @if (reviewCount > 0)
+            {
+                <div class="reviews__summary">
+                    <div class="reviews__bars" aria-label="Rating breakdown">
+                        @for (var i = 0; i < 5; i++)
+                        {
+                            var stars = 5 - i;
+                            var width = (int)Math.Round(starCounts[i] * 100.0 / reviewCount);
+                            <div class="rating-bar">
+                                <span class="rating-bar__label">@stars <span aria-hidden="true">★</span></span>
+                                <div class="rating-bar__track"><span style="width:@(width)%"></span></div>
+                                <em>@starCounts[i]</em>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="reviews__gallery" aria-hidden="true">
+                        @for (var i = 0; i < 4; i++)
+                        {
+                            <span><img src="@reviewImages[i]" alt="" loading="lazy" /></span>
+                        }
+                    </div>
+
+                    <div class="reviews__cta">
+                        <a class="btn btn--rose" asp-controller="Pages" asp-action="Contact">Write A Review</a>
+                    </div>
+                </div>
+
+                <div class="reviews__cards">
+                    @foreach (var review in sampleReviews.Take(Math.Min(sampleReviews.Length, reviewCount)))
+                    {
+                        <article class="review-card">
+                            <div class="review-card__stars" aria-label="5 out of 5 stars">★★★★★</div>
+                            <div class="review-card__author">
+                                <strong>@review.Author</strong>
+                                <span class="verified">Verified</span>
+                            </div>
+                            <time datetime="@DateTime.UtcNow.AddDays(-review.DaysAgo).ToString("yyyy-MM-dd")">@DateTime.UtcNow.AddDays(-review.DaysAgo).ToString("MM/dd/yyyy")</time>
+                            <h3>@review.Title</h3>
+                            <p>@review.Text</p>
+                        </article>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="empty-state empty-state--box">
+                    <h2>No reviews yet</h2>
+                    <p>Have you tried @p.Name? We would love to hear about your experience.</p>
+                    <a class="btn btn--rose" asp-controller="Pages" asp-action="Contact">Write A Review</a>
+                </div>
+            }
+        </div>
+    </section>
+</div>

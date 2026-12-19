@@ -1,0 +1,14 @@
+﻿@{
+    ViewData["Title"] = "Something went wrong";
+}
+<div class="shell page">
+    <div class="empty-state empty-state--box">
+        <span class="eyebrow">ERROR</span>
+        <h1>Something went wrong</h1>
+        <p>Please try again in a moment. If the problem continues, contact our team.</p>
+        <div class="empty-state__actions">
+            <a class="btn btn--rose" asp-controller="Home" asp-action="Index">Back to the store</a>
+            <a class="btn btn--ghost" asp-controller="Pages" asp-action="Contact">Contact us</a>
+        </div>
+    </div>
+</div>

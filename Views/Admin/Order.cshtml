@@ -1,0 +1,128 @@
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+@model Order
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = $"Order {Model.OrderNumber}";
+    ViewData["Active"] = Model.Status == OrderStatus.Pending ? "pending" : "dashboard";
+    var statusClass = Model.Status.ToString().ToLowerInvariant();
+    var flashDropUrl = StoreSettings.FlashDropUrl(Configuration);
+}
+
+<a class="back-link" asp-action="Index">← All orders</a>
+
+<div class="order-head-card">
+    <div>
+        <span class="eyebrow">ORDER</span>
+        <h2>@Model.OrderNumber</h2>
+        <p>Placed @Model.CreatedAt.ToLocalTime().ToString("MMMM d, yyyy · HH:mm")</p>
+    </div>
+    <div class="order-head-right">
+        <span class="pill @statusClass">@Model.Status</span>
+        @if (Model.UpdatedAt.HasValue)
+        {
+            <span class="cell-sub">Updated @Model.UpdatedAt.Value.ToLocalTime().ToString("MMM d, HH:mm")</span>
+        }
+    </div>
+</div>
+
+<div class="order-grid">
+    <div class="order-main">
+        <div class="admin-card">
+            <h3 class="card-title">Items</h3>
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Price</th>
+                            <th>Qty</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="order-product">
+                                        <img src="@item.ImageUrl" alt="" />
+                                        <span>@item.ProductName</span>
+                                    </div>
+                                </td>
+                                <td>@($"${item.UnitPrice:0.00}")</td>
+                                <td>@item.Quantity</td>
+                                <td><strong>@($"${item.UnitPrice * item.Quantity:0.00}")</strong></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="order-totals">
+                <div><span>Subtotal</span><strong>@($"${Model.Subtotal:0.00}")</strong></div>
+                <div><span>Shipping</span><strong>@(Model.Shipping == 0 ? "Free" : $"${Model.Shipping:0.00}")</strong></div>
+                <div class="grand"><span>Total</span><strong>@($"${Model.Total:0.00}")</strong></div>
+            </div>
+        </div>
+
+        <div class="admin-card">
+            <h3 class="card-title">Customer &amp; delivery</h3>
+            <div class="info-grid">
+                <div><span class="info-label">Customer</span><p>@Model.CustomerName</p></div>
+                <div><span class="info-label">Email</span><p><a href="mailto:@Model.Email">@Model.Email</a></p></div>
+                <div><span class="info-label">Phone</span><p><a href="tel:@Model.Phone">@Model.Phone</a></p></div>
+                <div><span class="info-label">Payment</span><p>Cash on delivery</p></div>
+                <div class="span-2">
+                    <span class="info-label">Address</span>
+                    <p>@Model.Address, @Model.City@(string.IsNullOrWhiteSpace(Model.PostalCode) ? "" : $" {Model.PostalCode}"), @Model.Country</p>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(Model.Notes))
+                {
+                    <div class="span-2"><span class="info-label">Order notes</span><p>@Model.Notes</p></div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <aside class="order-side">
+        <div class="admin-card action-card">
+            <h3 class="card-title">Process order</h3>
+            @if (Model.Status == OrderStatus.Pending)
+            {
+                <p class="action-hint">Confirming approves this order and opens the Flash Drop delivery portal so you can hand it off. Rejecting releases the reserved items back to stock.</p>
+
+                <form method="post" asp-action="Confirm" asp-route-id="@Model.Id" onsubmit="return confirm('Confirm this order and open Flash Drop for delivery?');">
+                    <button class="btn btn-confirm btn-wide" type="submit">Confirm &amp; Open Flash Drop</button>
+                </form>
+                <p class="action-foot">After confirmation you will be redirected to <span>@flashDropUrl</span></p>
+
+                <div class="divider"><span>or</span></div>
+
+                <form method="post" asp-action="Reject" asp-route-id="@Model.Id" class="reject-form" onsubmit="return confirm('Reject this order and restore stock?');">
+                    <label for="note">Rejection note (optional)</label>
+                    <textarea id="note" name="note" rows="3" maxlength="400" placeholder="e.g. Item out of stock, unable to reach customer…"></textarea>
+                    <button class="btn btn-reject btn-wide" type="submit">Reject order</button>
+                </form>
+            }
+            else
+            {
+                <div class="processed">
+                    <span class="pill @statusClass">@Model.Status</span>
+                    @if (Model.Status == OrderStatus.Confirmed)
+                    {
+                        <p>This order was confirmed@(Model.UpdatedAt.HasValue ? $" on {Model.UpdatedAt.Value.ToLocalTime().ToString("MMM d, yyyy · HH:mm")}" : "") and is ready for delivery handoff through Flash Drop.</p>
+                        <a class="btn btn-confirm btn-wide" href="@flashDropUrl" target="_blank" rel="noopener">Open Flash Drop ↗</a>
+                        <p class="action-foot">Opens the Flash Drop expeditor portal in a new tab.</p>
+                    }
+                    else
+                    {
+                        <p>This order was rejected@(Model.UpdatedAt.HasValue ? $" on {Model.UpdatedAt.Value.ToLocalTime().ToString("MMM d, yyyy · HH:mm")}" : ""). The reserved stock was returned to the catalogue.</p>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model.AdminNote))
+                    {
+                        <p class="admin-note"><strong>Note:</strong> @Model.AdminNote</p>
+                    }
+                </div>
+            }
+        </div>
+    </aside>
+</div>

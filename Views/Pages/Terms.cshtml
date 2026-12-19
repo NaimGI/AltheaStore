@@ -1,0 +1,61 @@
+@{
+    ViewData["Title"] = "Terms & Conditions";
+}
+
+<div class="page-hero">
+    <div class="shell">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a asp-controller="Home" asp-action="Index">Home</a>
+            <span>/</span>
+            <span>Terms &amp; Conditions</span>
+        </nav>
+        <span class="eyebrow">THE FINE PRINT</span>
+        <h1>Terms &amp; Conditions</h1>
+        <p>Last updated: @DateTime.Now.ToString("MMMM yyyy")</p>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="shell">
+        <div class="prose">
+            <p>Welcome to GLOW LAB. By accessing this website or placing an order you agree to these Terms &amp; Conditions. Please read them carefully.</p>
+
+            <h2>1. Products and pricing</h2>
+            <ul>
+                <li>We aim to describe every product accurately, including ingredients and how to use it. Product images are for illustration and packaging may vary.</li>
+                <li>All prices are shown in US dollars ($) and include applicable product pricing only. Shipping is calculated at checkout ($5.95, free for orders of $45 or more).</li>
+                <li>We may update product information, prices or availability at any time. The price shown when you place your order applies to that order.</li>
+                <li>Skincare products are for external cosmetic use only and are not intended to diagnose, treat or cure any medical condition. Stop using a product if irritation occurs.</li>
+            </ul>
+
+            <h2>2. Orders and payment</h2>
+            <ul>
+                <li>When you place an order you will receive an order number. Your order is not yet accepted or dispatched until our team confirms it.</li>
+                <li>Payment is made in cash on delivery. The full order total is payable when the parcel arrives.</li>
+                <li>We may reject or cancel an order if an item is out of stock, if we cannot reach you to confirm it, or if we suspect fraudulent activity. Any reserved stock is released automatically.</li>
+            </ul>
+
+            <h2>3. Shipping and delivery</h2>
+            <ul>
+                <li>Confirmed orders are prepared and handed to our delivery partner for shipment to the address provided at checkout.</li>
+                <li>Delivery estimates (typically 2 – 5 business days) are not guaranteed and may be affected by courier delays, weekends or public holidays.</li>
+                <li>Please check your delivery details carefully. We may not be able to change an address once an order has been confirmed.</li>
+            </ul>
+
+            <h2>4. Returns</h2>
+            <p>Our <a asp-controller="Pages" asp-action="Returns">Returns</a> policy forms part of these terms. Unopened items can be returned within 30 days of delivery after contacting our team.</p>
+
+            <h2>5. Use of this website</h2>
+            <p>You agree not to misuse this website, attempt to access restricted areas without permission, interfere with its normal operation, or copy its content for commercial purposes without our written consent. Brand names, logos and product descriptions belong to their respective owners.</p>
+
+            <h2>6. Limitation of liability</h2>
+            <p>This website is provided on an “as is” basis. To the fullest extent permitted by law, GLOW LAB is not liable for indirect or consequential losses arising from the use of this site or from delayed delivery by third-party couriers. Nothing in these terms limits rights you have under consumer protection law.</p>
+
+            <h2>7. Changes to these terms</h2>
+            <p>We may update these Terms &amp; Conditions from time to time. The version published on this page at the time you place an order applies to that order.</p>
+
+            <h2>8. Contact</h2>
+            <p>Questions about these terms? Reach us via our <a asp-controller="Pages" asp-action="Contact">Contact Us</a> page or at <a href="mailto:support@althea-cosmetics.com">support@althea-cosmetics.com</a>.</p>
+        </div>
+    </div>
+</div>

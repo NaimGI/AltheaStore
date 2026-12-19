@@ -1,0 +1,73 @@
+@{
+    ViewData["Title"] = "Frequently Asked Questions";
+}
+
+<div class="page-hero">
+    <div class="shell">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a asp-controller="Home" asp-action="Index">Home</a>
+            <span>/</span>
+            <span>FAQ</span>
+        </nav>
+        <span class="eyebrow">HELP CENTRE</span>
+        <h1>Frequently Asked Questions</h1>
+        <p>Everything you need to know about ordering, payment, delivery and caring for your routine.</p>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="shell">
+        <div class="prose prose--wide">
+            <div class="faq-list">
+                <details class="acc" open>
+                    <summary>How do I place an order?</summary>
+                    <div class="acc__body">
+                        <p>Browse the catalogue, add your favourites to the bag, then continue to checkout. Fill in your contact and delivery details and place the order — you will receive an order number on screen immediately. No account is required.</p>
+                    </div>
+                </details>
+                <details class="acc">
+                    <summary>What payment methods do you accept?</summary>
+                    <div class="acc__body">
+                        <p>Orders are paid by <strong>cash on delivery</strong>. You pay in cash when your parcel arrives, so no card details are needed online.</p>
+                    </div>
+                </details>
+                <details class="acc">
+                    <summary>How is my order confirmed?</summary>
+                    <div class="acc__body">
+                        <p>After you place an order it shows as <em>Pending</em>. Our team reviews it and confirms it, usually within a few hours on business days. You can follow the status at any time on the <a asp-controller="Pages" asp-action="TrackOrder">Track Order</a> page using your order number.</p>
+                    </div>
+                </details>
+                <details class="acc">
+                    <summary>What happens if an item is unavailable?</summary>
+                    <div class="acc__body">
+                        <p>If we cannot fulfil an order we will mark it as rejected and contact you using the phone number or email address provided at checkout. Reserved stock is returned to the catalogue automatically.</p>
+                    </div>
+                </details>
+                <details class="acc">
+                    <summary>How much is shipping?</summary>
+                    <div class="acc__body">
+                        <p>Shipping is a flat <strong>$5.95</strong>, and it is <strong>free on all orders over $45</strong>. Your bag shows how close you are to free shipping before you check out.</p>
+                    </div>
+                </details>
+                <details class="acc">
+                    <summary>How long does delivery take?</summary>
+                    <div class="acc__body">
+                        <p>Orders are prepared after confirmation and typically delivered within 2 – 5 business days. Delivery times can vary by location. See <a asp-controller="Pages" asp-action="Shipping">Shipping Info</a> for details.</p>
+                    </div>
+                </details>
+                <details class="acc">
+                    <summary>Can I return a product?</summary>
+                    <div class="acc__body">
+                        <p>Yes. Unopened products can be returned within 30 days of delivery. Read the full process on our <a asp-controller="Pages" asp-action="Returns">Returns</a> page.</p>
+                    </div>
+                </details>
+                <details class="acc">
+                    <summary>How do I contact you?</summary>
+                    <div class="acc__body">
+                        <p>You can reach our team by email at <a href="mailto:support@althea-cosmetics.com">support@althea-cosmetics.com</a> or through the details on our <a asp-controller="Pages" asp-action="Contact">Contact Us</a> page.</p>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </div>
+</div>

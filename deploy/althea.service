@@ -1,0 +1,22 @@
+[Unit]
+Description=Althea Store (.NET 8)
+After=network.target
+
+[Service]
+WorkingDirectory=/var/www/althea
+ExecStart=/var/www/althea/AltheaStore
+Restart=always
+RestartSec=10
+SyslogIdentifier=althea
+User=www-data
+Group=www-data
+
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Environment=ASPNETCORE_URLS=http://127.0.0.1:5000
+Environment="ConnectionStrings__Default=Data Source=/var/lib/althea/store.db"
+Environment="Storage__UploadsPath=/var/lib/althea/uploads"
+Environment="Admin__Username=admin"
+Environment="Admin__Password=ChangeThisStrongPassword123!"
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,92 @@
+@model AltheaStore.Models.Product
+@{
+    var soldOut = Model.Stock <= 0;
+    var badge = string.IsNullOrWhiteSpace(Model.Badge) ? null : Model.Badge.Trim();
+    var discount = Model.CompareAtPrice.HasValue && Model.CompareAtPrice.Value > Model.Price
+        ? (int)Math.Round((1 - (Model.Price / Model.CompareAtPrice.Value)) * 100m)
+        : 0;
+    var returnUrl = Context.Request.Path.Value + Context.Request.QueryString.Value;
+
+    // Badge placement mirrors the reference: red labels top-left, green labels bottom-right.
+    string? topBadge = null;
+    string? bottomBadge = null;
+    if (soldOut)
+    {
+        topBadge = "Sold out";
+    }
+    else if (badge is not null && !badge.Equals("New", StringComparison.OrdinalIgnoreCase))
+    {
+        topBadge = badge;
+    }
+    else if (badge is not null && badge.Equals("New", StringComparison.OrdinalIgnoreCase))
+    {
+        bottomBadge = "New";
+    }
+    else if (Model.IsBestSeller)
+    {
+        bottomBadge = "Best Seller";
+    }
+}
+<article class="product-card">
+    <div class="product-card__media">
+        <a class="product-card__image" asp-controller="Shop" asp-action="Details" asp-route-slug="@Model.Slug" aria-label="@Model.Name">
+            <img src="@Model.ImageUrl" alt="@Model.Name" loading="lazy" decoding="async" />
+        </a>
+
+        @if (!soldOut)
+        {
+            <form class="product-card__wish" asp-controller="Cart" asp-action="Add" method="post">
+                <input type="hidden" name="productId" value="@Model.Id" />
+                <input type="hidden" name="quantity" value="1" />
+                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                <button type="submit" aria-label="Add @Model.Name to bag" title="Add to bag">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                        <path d="M12 20.2c-1-.8-7.6-5.2-7.6-10.3a4.1 4.1 0 0 1 7.6-2 4.1 4.1 0 0 1 7.6 2c0 5.1-6.6 9.5-7.6 10.3Z" stroke-linejoin="round" />
+                    </svg>
+                </button>
+            </form>
+        }
+
+        @if (topBadge is not null)
+        {
+            <span class="badge @(topBadge == "Sold out" ? "badge--muted" : "badge--red") badge--tl">@topBadge</span>
+        }
+        else if (bottomBadge is not null)
+        {
+            <span class="badge badge--green badge--br">@bottomBadge</span>
+        }
+    </div>
+
+    <div class="product-card__info">
+        <h3 class="product-card__title">
+            <a asp-controller="Shop" asp-action="Details" asp-route-slug="@Model.Slug">@Model.Name</a>
+        </h3>
+
+        <div class="product-card__price">
+            <span class="price">@($"${Model.Price:0.00}")</span>
+            @if (Model.CompareAtPrice.HasValue && Model.CompareAtPrice.Value > Model.Price)
+            {
+                <s class="compare">@($"${Model.CompareAtPrice.Value:0.00}")</s>
+                @if (discount > 0)
+                {
+                    <span class="discount">-@(discount)%</span>
+                }
+            }
+        </div>
+
+        @if (soldOut)
+        {
+            <span class="card-btn card-btn--disabled" aria-disabled="true">Out of Stock</span>
+            <a class="card-btn card-btn--ghost" asp-controller="Shop" asp-action="Details" asp-route-slug="@Model.Slug">View Details</a>
+        }
+        else
+        {
+            <form class="card-add" asp-controller="Cart" asp-action="Add" method="post">
+                <input type="hidden" name="productId" value="@Model.Id" />
+                <input type="hidden" name="quantity" value="1" />
+                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                <button class="card-btn" type="submit">Add To Cart</button>
+            </form>
+        }
+    </div>
+</article>

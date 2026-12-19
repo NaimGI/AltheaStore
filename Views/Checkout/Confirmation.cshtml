@@ -1,0 +1,85 @@
+@model Order
+@{
+    ViewData["Title"] = Model.Status == OrderStatus.Confirmed ? "Order confirmed" : "Order received";
+    var firstName = Model.CustomerName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? Model.CustomerName;
+    var statusClass = Model.Status.ToString().ToLowerInvariant();
+}
+
+<div class="shell page confirm-page">
+    <div class="confirm-card">
+        <div class="confirm-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="m5 12.5 4.5 4.5L19 7.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+        </div>
+        <span class="eyebrow">ORDER @Model.OrderNumber</span>
+        <h1>Thank you, @firstName.</h1>
+        <p class="confirm-lede">
+            @if (Model.Status == OrderStatus.Confirmed)
+            {
+                <span>Your order is <strong>confirmed</strong> and has been handed to our delivery partner. Please have <strong>@($"${Model.Total:0.00}")</strong> ready in cash on delivery.</span>
+            }
+            else if (Model.Status == OrderStatus.Rejected)
+            {
+                <span>We're sorry — this order <strong>could not be confirmed</strong>. Any reserved items have been released. Please <a asp-controller="Pages" asp-action="Contact">contact our team</a> if you have any questions.</span>
+            }
+            else
+            {
+                <span>Your order has been received and is <strong>pending confirmation</strong>. Our team will review it and contact you shortly at @Model.Email.</span>
+            }
+        </p>
+        <span class="pill @statusClass">@Model.Status</span>
+
+        <div class="confirm-grid">
+            <div>
+                <h3>Delivering to</h3>
+                <p>@Model.CustomerName<br />@Model.Address<br />@Model.City@(string.IsNullOrWhiteSpace(Model.PostalCode) ? "" : $" {Model.PostalCode}")<br />@Model.Country<br />@Model.Phone</p>
+            </div>
+            <div>
+                <h3>Payment</h3>
+                <p>Cash on delivery</p>
+                <h3>Order date</h3>
+                <p>@Model.CreatedAt.ToLocalTime().ToString("MMM d, yyyy · HH:mm")</p>
+                @if (!string.IsNullOrWhiteSpace(Model.Notes))
+                {
+                    <h3>Notes</h3>
+                    <p>@Model.Notes</p>
+                }
+            </div>
+        </div>
+
+        <div class="confirm-items">
+            @foreach (var item in Model.Items)
+            {
+                <div class="mini-line">
+                    <div class="mini-thumb">
+                        <img src="@item.ImageUrl" alt="@item.ProductName" />
+                        <span>@item.Quantity</span>
+                    </div>
+                    <div class="mini-info">
+                        <strong>@item.ProductName</strong>
+                        <span>@($"${item.UnitPrice:0.00}") each</span>
+                    </div>
+                    <span class="mini-price">@($"${item.UnitPrice * item.Quantity:0.00}")</span>
+                </div>
+            }
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <strong>@($"${Model.Subtotal:0.00}")</strong>
+            </div>
+            <div class="summary-row">
+                <span>Shipping</span>
+                <strong>@(Model.Shipping == 0 ? "Free" : $"${Model.Shipping:0.00}")</strong>
+            </div>
+            <div class="summary-total">
+                <span>Total</span>
+                <strong>@($"${Model.Total:0.00}")</strong>
+            </div>
+        </div>
+
+        <div class="confirm-actions">
+            <a class="btn btn--rose" asp-controller="Shop" asp-action="Index" asp-route-slug="best-sellers">Continue shopping</a>
+            <a class="btn btn--ghost" asp-controller="Pages" asp-action="TrackOrder" asp-route-order="@Model.OrderNumber">Track this order</a>
+        </div>
+    </div>
+</div>

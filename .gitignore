@@ -1,0 +1,9 @@
+bin/
+obj/
+App_Data/
+wwwroot/uploads/
+publish/
+*.user
+*.suo
+.vs/
+.idea/

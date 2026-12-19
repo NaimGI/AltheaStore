@@ -1,0 +1,55 @@
+@{
+    ViewData["Title"] = "Privacy Policy";
+}
+
+<div class="page-hero">
+    <div class="shell">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a asp-controller="Home" asp-action="Index">Home</a>
+            <span>/</span>
+            <span>Privacy Policy</span>
+        </nav>
+        <span class="eyebrow">YOUR DATA</span>
+        <h1>Privacy Policy</h1>
+        <p>Last updated: @DateTime.Now.ToString("MMMM yyyy")</p>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="shell">
+        <div class="prose">
+            <p>This Privacy Policy explains what information GLOW LAB collects when you use this store and how we use it. By placing an order or contacting us, you agree to the practices described below.</p>
+
+            <h2>Information we collect</h2>
+            <ul>
+                <li><strong>Order details:</strong> your name, email address, phone number, delivery address, city, postal code, country, order notes and the items you purchase.</li>
+                <li><strong>Order history:</strong> order numbers, totals, status and stock reserved for your order.</li>
+                <li><strong>Bag data:</strong> the products and quantities in your shopping bag, stored in a session cookie on your device.</li>
+                <li><strong>Basic technical data:</strong> information your browser sends automatically, such as your IP address, needed to operate and secure the site.</li>
+            </ul>
+
+            <h2>How we use your information</h2>
+            <ul>
+                <li>To prepare, confirm and deliver your orders and to contact you about them.</li>
+                <li>To provide order status updates and handle returns or enquiries.</li>
+                <li>To keep the store secure and prevent fraudulent or abusive activity.</li>
+                <li>To improve our products, catalogue and website experience.</li>
+            </ul>
+
+            <h2>Cookies</h2>
+            <p>We use a small number of essential cookies: a session cookie to remember your shopping bag and a secure cookie for the admin console. We do not use advertising cookies. You can clear cookies in your browser at any time; clearing the bag cookie will empty your bag.</p>
+
+            <h2>Sharing your information</h2>
+            <p>We only share the details necessary to fulfil your order with our delivery partners and service providers. We do not sell your personal information. Payment is made in cash on delivery, so no card data is collected or stored by this store.</p>
+
+            <h2>Data retention</h2>
+            <p>Order records are kept only as long as needed to fulfil orders, handle returns and meet our legal and accounting obligations. You may ask us to correct or delete your personal data where no legal requirement to retain it applies.</p>
+
+            <h2>Your choices</h2>
+            <p>You can ask for a copy of the personal information we hold about you, request corrections or ask us to delete it by emailing <a href="mailto:support@althea-cosmetics.com">support@althea-cosmetics.com</a>. Please include your order number so we can locate your records.</p>
+
+            <h2>Contact</h2>
+            <p>If you have questions about this policy, please visit our <a asp-controller="Pages" asp-action="Contact">Contact Us</a> page.</p>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,134 @@
+@model AdminProductsViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Products";
+    ViewData["Active"] = "products";
+}
+
+<section class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-label">Products</span>
+        <strong class="stat-value">@Model.TotalCount</strong>
+        <span class="stat-sub">In the catalogue</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Sold out</span>
+        <strong class="stat-value">@Model.OutOfStockCount</strong>
+        <span class="stat-sub">Stock at zero</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Low stock</span>
+        <strong class="stat-value">@Model.LowStockCount</strong>
+        <span class="stat-sub">15 units or fewer</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Inventory value</span>
+        <strong class="stat-value">@($"${Model.InventoryValue:0.00}")</strong>
+        <span class="stat-sub">Price × stock on hand</span>
+    </div>
+</section>
+
+<div class="admin-toolbar">
+    <form class="admin-search" method="get" asp-action="Index" role="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" />
+            <path d="m16 16 4 4" stroke-linecap="round" />
+        </svg>
+        <input type="search" name="q" value="@Model.Query" placeholder="Search by name, category or slug…" aria-label="Search products" maxlength="80" />
+        <button type="submit">Search</button>
+        @if (Model.Query.Length > 0)
+        {
+            <a class="admin-search__clear" asp-action="Index">Clear</a>
+        }
+    </form>
+    <a class="btn-admin" asp-action="New">+ Add product</a>
+</div>
+
+<div class="admin-card">
+    @if (Model.Products.Count == 0)
+    {
+        <div class="admin-empty">
+            <h3>No products found</h3>
+            <p>@(Model.Query.Length > 0 ? $"Nothing matches \u201c{Model.Query}\u201d. Try another search or add a new product." : "Add your first product to start building the catalogue.")</p>
+            <a class="btn-admin" asp-action="New">+ Add product</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="admin-table products-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Badge</th>
+                        <th>Featured</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var product in Model.Products)
+                    {
+                        var soldOut = product.Stock <= 0;
+                        var low = !soldOut && product.Stock <= 15;
+                        <tr>
+                            <td>
+                                <div class="product-cell">
+                                    <span class="products-thumb"><img src="@product.ImageUrl" alt="" loading="lazy" /></span>
+                                    <span class="product-cell__text">
+                                        <strong>@product.Name</strong>
+                                        <span class="cell-sub">@product.Category · /@product.Slug</span>
+                                    </span>
+                                </div>
+                            </td>
+                            <td>
+                                <strong>@($"${product.Price:0.00}")</strong>
+                                @if (product.CompareAtPrice.HasValue && product.CompareAtPrice.Value > product.Price)
+                                {
+                                    <span class="cell-sub"><s>@($"${product.CompareAtPrice.Value:0.00}")</s></span>
+                                }
+                            </td>
+                            <td>
+                                <span class="pill @(soldOut ? "out" : low ? "low" : "ok")">@(soldOut ? "Sold out" : $"{product.Stock} in stock")</span>
+                            </td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(product.Badge))
+                                {
+                                    <span class="cell-tag">@product.Badge</span>
+                                }
+                                else
+                                {
+                                    <span class="cell-sub">—</span>
+                                }
+                            </td>
+                            <td>
+                                <span class="cell-bool @(product.IsBestSeller ? "yes" : "no")">@(product.IsBestSeller ? "Best seller" : "Standard")</span>
+                            </td>
+                            <td class="cell-action">
+                                <div class="row-actions">
+                                    <a class="btn-sm btn-sm--ghost" asp-controller="Shop" asp-action="Details" asp-route-slug="@product.Slug" target="_blank" rel="noopener">View</a>
+                                    <a class="btn-sm" asp-action="Edit" asp-route-id="@product.Id">Edit</a>
+                                    <form method="post" asp-action="Delete" asp-route-id="@product.Id" onsubmit="return confirm('Delete this product? This cannot be undone. Existing orders keep their records.');">
+                                        <button class="btn-sm btn-sm--danger" type="submit">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @await Html.PartialAsync("~/Views/Admin/_AdminPager.cshtml", new AdminPagerViewModel
+        {
+            Page = Model.Page,
+            PageSize = Model.PageSize,
+            TotalCount = Model.FilteredCount,
+            TotalPages = Model.TotalPages,
+            Action = "Index",
+            Controller = "AdminProducts",
+            Query = Model.Query,
+            ItemLabel = "products"
+        })
+    }
+</div>

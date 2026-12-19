@@ -1,0 +1,177 @@
+﻿@model HomeViewModel
+@{
+    ViewData["Title"] = "Lash & Brow Serum";
+    ViewData["Description"] = "A lightweight, science-backed lash and brow serum for fuller, denser, healthier-looking lashes and brows. Livraison partout en Tunisie, paiement à la livraison.";
+}
+
+<section class="hero-slider" data-slider aria-roledescription="carousel" aria-label="Featured collections">
+    <div class="hero-slides">
+        <article class="hero-slide slide--blush is-active" data-slide aria-hidden="false">
+            <div class="hero-visual" aria-hidden="true">
+                <div class="hero-tile hero-tile--lg">
+                    <img src="~/images/femme/femme-model.jpg" alt="" />
+                </div>
+                <div class="hero-tile hero-tile--sm">
+                    <img src="~/images/femme/glow-lab-serum.jpg" alt="" />
+                </div>
+            </div>
+            <div class="hero-content">
+                <span class="hero-kicker">The Femme Edit</span>
+                <h1 class="hero-title">Peptides for fuller-looking lashes.</h1>
+                <p class="hero-text">A multi-peptide lash and brow serum for a softer, denser-looking fringe — gentle enough for every day.</p>
+                <a class="hero-btn" asp-controller="Shop" asp-action="Index" asp-route-slug="eye-care">Shop Eye Care</a>
+            </div>
+        </article>
+
+        <article class="hero-slide slide--rose" data-slide aria-hidden="true">
+            <div class="hero-visual" aria-hidden="true">
+                <div class="hero-tile hero-tile--lg">
+                    <img src="~/images/products/relief-cream-345.jpg" alt="" />
+                </div>
+                <div class="hero-tile hero-tile--sm">
+                    <img src="~/images/products/relief-cream-mist.jpg" alt="" />
+                </div>
+            </div>
+            <div class="hero-content">
+                <span class="hero-kicker">Best Sellers</span>
+                <h2 class="hero-title">The cult-favourite 345 routine.</h2>
+                <p class="hero-text">Meet the Relief Cream 345 and its mist counterpart — cushiony barrier care for calm, resilient skin.</p>
+                <a class="hero-btn" asp-controller="Shop" asp-action="Index" asp-route-slug="best-sellers">Shop Now</a>
+            </div>
+        </article>
+
+        <article class="hero-slide slide--peach" data-slide aria-hidden="true">
+            <div class="hero-visual" aria-hidden="true">
+                <div class="hero-tile hero-tile--lg">
+                    <img src="~/images/products/relief-cream-mist-duo.jpg" alt="" />
+                </div>
+                <div class="hero-tile hero-tile--sm">
+                    <img src="~/images/products/vitamin-c-boosting-serum.jpg" alt="" />
+                </div>
+            </div>
+            <div class="hero-content">
+                <span class="hero-kicker">Value Sets</span>
+                <h2 class="hero-title">Complete routines, better together.</h2>
+                <p class="hero-text">Cleansers, serums, creams and sunscreen — curated sets that make every step simple.</p>
+                <a class="hero-btn" asp-controller="Shop" asp-action="Index" asp-route-slug="sets">Shop Now</a>
+            </div>
+        </article>
+    </div>
+
+    <button class="hero-arrow hero-arrow--prev" type="button" data-slider-prev aria-label="Previous slide">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="m14.5 6-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+    </button>
+    <button class="hero-arrow hero-arrow--next" type="button" data-slider-next aria-label="Next slide">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="m9.5 6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+    </button>
+
+    <div class="hero-dots" data-slider-dots role="group" aria-label="Choose slide">
+        <button type="button" class="is-active" data-slide-to="0" aria-label="Show slide 1" aria-current="true"></button>
+        <button type="button" data-slide-to="1" aria-label="Show slide 2"></button>
+        <button type="button" data-slide-to="2" aria-label="Show slide 3"></button>
+    </div>
+</section>
+
+<section class="home-products" aria-label="Best sellers">
+    <h2 class="sr-only">Shop best sellers</h2>
+    <div class="shell-wide">
+        <div class="product-grid">
+            @foreach (var product in Model.BestSellers)
+            {
+                <partial name="_ProductCard" model="product" />
+            }
+        </div>
+        @if (Model.BestSellers.Count == 0)
+        {
+            <div class="empty-state">
+                <span class="eyebrow">COMING SOON</span>
+                <h2>New formulas are on the way</h2>
+                <p>Our catalogue is being updated. Please check back shortly.</p>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="info-band" aria-label="Our promise">
+    <div class="shell">
+        <div class="info-band__grid">
+            <div class="info-band__item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+                    <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" stroke-linejoin="round" />
+                    <circle cx="12" cy="12" r="3.2" />
+                </svg>
+                <h3>Intentional Design</h3>
+                <p>Everything we do starts with why</p>
+            </div>
+            <div class="info-band__item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+                    <path d="M12 20.2c-1-.8-7.6-5.2-7.6-10.3a4.1 4.1 0 0 1 7.6-2 4.1 4.1 0 0 1 7.6 2c0 5.1-6.6 9.5-7.6 10.3Z" stroke-linejoin="round" />
+                </svg>
+                <h3>Made With Care</h3>
+                <p>We believe in building better</p>
+            </div>
+            <div class="info-band__item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+                    <path d="M5 19c0-8 5-13 14-14 1 9-4 14-12 14" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M5 19c3-4 6-6 10-8" stroke-linecap="round" />
+                </svg>
+                <h3>Korean Heritage</h3>
+                <p>Barrier-first skin science from Seoul</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<partial name="_VideoSection" model="Model.Settings" />
+
+<section class="editorial" aria-label="Featured collections">
+    <article class="editorial-banner editorial-banner--one">
+        <div class="editorial-banner__art" aria-hidden="true">
+            <div class="editorial-tile editorial-tile--lg">
+                <img src="~/images/femme/femme-closeup.jpg" alt="" loading="lazy" />
+            </div>
+            <div class="editorial-tile editorial-tile--sm">
+                <img src="~/images/femme/glow-lab-serum.jpg" alt="" loading="lazy" />
+            </div>
+        </div>
+        <div class="editorial-banner__content">
+            <span class="editorial-kicker">The Eye Edit:</span>
+            <h2>Lash &amp; brow, considered.</h2>
+            <p>Multi-peptide care for a fuller-looking fringe and softer-looking brows, with a precision brush for everyday use.</p>
+            <a class="editorial-link" asp-controller="Shop" asp-action="Index" asp-route-slug="eye-care">Shop eye care <span aria-hidden="true">→</span></a>
+        </div>
+    </article>
+
+    <article class="editorial-banner editorial-banner--two">
+        <div class="editorial-banner__art" aria-hidden="true">
+            <div class="editorial-tile editorial-tile--lg">
+                <img src="~/images/products/full-product-set-345.png" alt="" loading="lazy" />
+            </div>
+            <div class="editorial-tile editorial-tile--sm">
+                <img src="~/images/products/147-barrier-cream.jpg" alt="" loading="lazy" />
+            </div>
+        </div>
+        <div class="editorial-banner__content">
+            <span class="editorial-kicker">Our Philosophy:</span>
+            <h2>Inspired by Korean skin science</h2>
+            <p>Gentle, clinically considered formulas for cleansing, treating and protecting every day.</p>
+            <a class="editorial-link" asp-controller="Shop" asp-action="Index" asp-route-slug="sets">Explore the ritual <span aria-hidden="true">→</span></a>
+        </div>
+    </article>
+</section>
+
+<section class="press" aria-label="Press mentions">
+    <div class="shell">
+        <h2>Featured by Press</h2>
+        <div class="press-logos">
+            <span class="press-logo press-logo--forbes">Forbes</span>
+            <span class="press-logo press-logo--bazaar"><small>Harper's</small>BAZAAR</span>
+            <span class="press-logo press-logo--vogue">VOGUE</span>
+            <span class="press-logo press-logo--elle">ELLE</span>
+        </div>
+    </div>
+</section>

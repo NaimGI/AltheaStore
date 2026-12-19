@@ -1,0 +1,174 @@
+@model ProductFormModel
+@{
+    Layout = "_AdminLayout";
+    var isNew = Model.IsNew;
+    ViewData["Title"] = isNew ? "Add product" : "Edit product";
+    ViewData["Active"] = "products";
+    var categories = ViewBag.Categories as List<string> ?? new List<string>();
+    var formAction = isNew ? "New" : "Edit";
+    var previewSrc = !string.IsNullOrWhiteSpace(Model.ImageUrl)
+        ? Model.ImageUrl
+        : (!string.IsNullOrWhiteSpace(Model.ExistingImageUrl) ? Model.ExistingImageUrl : "/images/products/relief-cream-345.jpg");
+}
+
+<a class="back-link" asp-action="Index">← All products</a>
+
+<form method="post" asp-action="@formAction" asp-route-id="@(isNew ? null : (object)Model.Id)" enctype="multipart/form-data" class="product-form" data-product-form data-is-new="@(isNew ? "true" : "false")">
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="ExistingImageUrl" />
+    <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+    <div class="product-form-grid">
+        <div class="product-form-main">
+            <section class="admin-card">
+                <h2 class="card-title">Basic information</h2>
+
+                <div class="admin-field">
+                    <label asp-for="Name">Product name</label>
+                    <input asp-for="Name" placeholder="e.g. Relief Cream 345" required maxlength="120" autocomplete="off" data-name-input />
+                    <span asp-validation-for="Name" class="field-error"></span>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="admin-field">
+                        <label asp-for="Slug">URL slug</label>
+                        <input asp-for="Slug" placeholder="relief-cream-345" required maxlength="120" autocomplete="off" data-slug-input />
+                        <span class="field-hint">Product page: /products/<span data-slug-hint>@(string.IsNullOrWhiteSpace(Model.Slug) ? "your-slug" : Model.Slug)</span></span>
+                        <span asp-validation-for="Slug" class="field-error"></span>
+                    </div>
+                    <div class="admin-field">
+                        <label asp-for="Category">Category</label>
+                        <input asp-for="Category" list="categoryOptions" placeholder="e.g. Cream" required maxlength="60" autocomplete="off" />
+                        <datalist id="categoryOptions">
+                            @foreach (var category in categories)
+                            {
+                                <option value="@category"></option>
+                            }
+                        </datalist>
+                        <span asp-validation-for="Category" class="field-error"></span>
+                    </div>
+                </div>
+
+                <div class="admin-field">
+                    <label asp-for="ShortDescription">Short description</label>
+                    <textarea asp-for="ShortDescription" rows="3" maxlength="400" placeholder="One or two sentences shown on product cards and at the top of the product page."></textarea>
+                    <span asp-validation-for="ShortDescription" class="field-error"></span>
+                </div>
+
+                <div class="admin-field">
+                    <label asp-for="Description">Full description</label>
+                    <textarea asp-for="Description" rows="7" maxlength="20000" placeholder="Describe the formula, texture and results customers can expect."></textarea>
+                    <span asp-validation-for="Description" class="field-error"></span>
+                </div>
+            </section>
+
+            <section class="admin-card">
+                <h2 class="card-title">Pricing &amp; inventory</h2>
+
+                <div class="form-grid-2">
+                    <div class="admin-field">
+                        <label asp-for="Price">Price</label>
+                        <div class="input-money">
+                            <span>$</span>
+                            <input asp-for="Price" type="number" step="0.01" min="0.01" max="1000000" placeholder="22.95" required inputmode="decimal" />
+                        </div>
+                        <span asp-validation-for="Price" class="field-error"></span>
+                    </div>
+                    <div class="admin-field">
+                        <label asp-for="CompareAtPrice">Compare-at price (optional)</label>
+                        <div class="input-money">
+                            <span>$</span>
+                            <input asp-for="CompareAtPrice" type="number" step="0.01" min="0.01" max="1000000" placeholder="27.00" inputmode="decimal" />
+                        </div>
+                        <span class="field-hint">Leave empty when there is no discount. Higher than price shows a % off badge.</span>
+                        <span asp-validation-for="CompareAtPrice" class="field-error"></span>
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="admin-field">
+                        <label asp-for="Stock">Stock</label>
+                        <input asp-for="Stock" type="number" step="1" min="0" max="1000000" required inputmode="numeric" />
+                        <span class="field-hint">0 shows the product as Sold out.</span>
+                        <span asp-validation-for="Stock" class="field-error"></span>
+                    </div>
+                    <div class="admin-field">
+                        <label asp-for="Badge">Badge (optional)</label>
+                        <input asp-for="Badge" list="badgeOptions" maxlength="30" placeholder="e.g. New" autocomplete="off" />
+                        <datalist id="badgeOptions">
+                            <option value="New"></option>
+                            <option value="Special Edition"></option>
+                            <option value="Limited Edition"></option>
+                        </datalist>
+                        <span class="field-hint">Leave empty to show “Best Seller” automatically for best sellers.</span>
+                        <span asp-validation-for="Badge" class="field-error"></span>
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="admin-field">
+                        <label asp-for="Rating">Rating (0 – 5)</label>
+                        <input asp-for="Rating" type="number" step="0.1" min="0" max="5" inputmode="decimal" />
+                        <span asp-validation-for="Rating" class="field-error"></span>
+                    </div>
+                    <div class="admin-field">
+                        <label asp-for="ReviewCount">Review count</label>
+                        <input asp-for="ReviewCount" type="number" step="1" min="0" max="1000000" inputmode="numeric" />
+                        <span asp-validation-for="ReviewCount" class="field-error"></span>
+                    </div>
+                </div>
+
+                <label class="check-row">
+                    <input asp-for="IsBestSeller" />
+                    <span>
+                        <strong>Best seller</strong>
+                        <small>Show in Best Sellers collections and prioritise on the homepage.</small>
+                    </span>
+                </label>
+            </section>
+        </div>
+
+        <aside class="product-form-side">
+            <section class="admin-card">
+                <h2 class="card-title">Product image</h2>
+
+                <div class="image-preview" data-image-preview>
+                    <img src="@previewSrc" alt="Product image preview" data-image-preview-img onerror="this.onerror=null;this.src='/images/products/relief-cream-345.jpg';" />
+                </div>
+
+                <div class="admin-field">
+                    <label asp-for="ImageFile">Upload an image</label>
+                    <input asp-for="ImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-image-input data-max-mb="5" />
+                    <span class="field-hint">JPG, PNG, WebP or GIF · up to 5 MB.</span>
+                    <span class="field-error" data-image-error></span>
+                    <span asp-validation-for="ImageFile" class="field-error"></span>
+                </div>
+
+                <div class="admin-field">
+                    <label asp-for="ImageUrl">…or paste an image URL</label>
+                    <input asp-for="ImageUrl" placeholder="/images/products/name.jpg or https://…" maxlength="300" autocomplete="off" data-image-url />
+                    <span class="field-hint">Leave the current value to keep the existing image.</span>
+                    <span asp-validation-for="ImageUrl" class="field-error"></span>
+                </div>
+
+                @if (!isNew)
+                {
+                    <label class="check-row">
+                        <input asp-for="RemoveImage" />
+                        <span>
+                            <strong>Reset to default image</strong>
+                            <small>Used when no new file or URL is provided.</small>
+                        </span>
+                    </label>
+                }
+
+                <p class="form-note">Uploaded images are stored in <code>/uploads/products</code> and go live when you save.</p>
+            </section>
+        </aside>
+    </div>
+
+    <div class="form-actions">
+        <a class="btn-admin btn-admin--ghost" asp-action="Index">Cancel</a>
+        <button class="btn-admin" type="submit">@(isNew ? "Create product" : "Save changes")</button>
+    </div>
+</form>

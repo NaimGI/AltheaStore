@@ -1,0 +1,112 @@
+@model CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<div class="shell page checkout-page">
+    <header class="page-head page-head--left">
+        <span class="eyebrow">SECURE CHECKOUT</span>
+        <h1>Almost yours</h1>
+    </header>
+
+    <form asp-action="Index" method="post" class="checkout-layout">
+        <div class="checkout-form">
+            <section class="form-card">
+                <div class="form-card-head"><span>01</span><h2>Contact</h2></div>
+                <div class="field">
+                    <label asp-for="FullName">Full name</label>
+                    <input asp-for="FullName" placeholder="Amina Ben Salah" required autocomplete="name" />
+                    <span asp-validation-for="FullName" class="field-error"></span>
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label asp-for="Email">Email</label>
+                        <input asp-for="Email" placeholder="you@email.com" required autocomplete="email" />
+                        <span asp-validation-for="Email" class="field-error"></span>
+                    </div>
+                    <div class="field">
+                        <label asp-for="Phone">Phone</label>
+                        <input asp-for="Phone" placeholder="+216 20 000 000" required autocomplete="tel" />
+                        <span asp-validation-for="Phone" class="field-error"></span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="form-card">
+                <div class="form-card-head"><span>02</span><h2>Delivery address</h2></div>
+                <div class="field">
+                    <label asp-for="Address">Street address</label>
+                    <input asp-for="Address" placeholder="Street, building, apartment" required autocomplete="street-address" />
+                    <span asp-validation-for="Address" class="field-error"></span>
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label asp-for="City">City</label>
+                        <input asp-for="City" placeholder="Tunis" required autocomplete="address-level2" />
+                        <span asp-validation-for="City" class="field-error"></span>
+                    </div>
+                    <div class="field">
+                        <label asp-for="PostalCode">Postal code</label>
+                        <input asp-for="PostalCode" placeholder="1000" autocomplete="postal-code" />
+                    </div>
+                </div>
+                <div class="field">
+                    <label asp-for="Country">Country</label>
+                    <input asp-for="Country" required autocomplete="country-name" />
+                    <span asp-validation-for="Country" class="field-error"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="Notes">Order notes (optional)</label>
+                    <textarea asp-for="Notes" rows="3" placeholder="Delivery instructions or anything we should know"></textarea>
+                </div>
+            </section>
+
+            <section class="form-card">
+                <div class="form-card-head"><span>03</span><h2>Payment</h2></div>
+                <label class="pay-option">
+                    <input type="radio" checked disabled />
+                    <span>
+                        <strong>Cash on delivery</strong>
+                        <em>Pay in cash when your order arrives. No card needed.</em>
+                    </span>
+                </label>
+            </section>
+
+            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+            <button class="btn btn--rose btn--block checkout-submit" type="submit">Place order — @($"${Model.Cart.Total:0.00}")</button>
+            <p class="summary-note summary-note--dark">Your order is reviewed by our team before dispatch. You'll receive a confirmation by email or phone.</p>
+        </div>
+
+        <aside class="summary-card checkout-summary">
+            <h2>Your order</h2>
+            @foreach (var line in Model.Cart.Lines)
+            {
+                <div class="mini-line">
+                    <div class="mini-thumb">
+                        <img src="@line.Product.ImageUrl" alt="@line.Product.Name" />
+                        <span>@line.Quantity</span>
+                    </div>
+                    <div class="mini-info">
+                        <strong>@line.Product.Name</strong>
+                        <span>@line.Product.Category</span>
+                    </div>
+                    <span class="mini-price">@($"${line.LineTotal:0.00}")</span>
+                </div>
+            }
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <strong>@($"${Model.Cart.Subtotal:0.00}")</strong>
+            </div>
+            <div class="summary-row">
+                <span>Shipping</span>
+                <strong>@(Model.Cart.Shipping == 0 ? "Free" : $"${Model.Cart.Shipping:0.00}")</strong>
+            </div>
+            <div class="summary-total">
+                <span>Total</span>
+                <strong>@($"${Model.Cart.Total:0.00}")</strong>
+            </div>
+            <p class="summary-note">Need help? <a asp-controller="Pages" asp-action="Contact">Contact our team</a>.</p>
+        </aside>
+    </form>
+</div>

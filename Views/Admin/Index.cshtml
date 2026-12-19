@@ -1,0 +1,96 @@
+@model AdminOrdersViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Orders";
+    ViewData["Active"] = Model.Filter == OrderStatus.Pending ? "pending" : "dashboard";
+    var total = Model.PendingCount + Model.ConfirmedCount + Model.RejectedCount;
+}
+
+<section class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-label">Pending review</span>
+        <strong class="stat-value">@Model.PendingCount</strong>
+        <span class="stat-sub">Awaiting confirmation</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Confirmed revenue</span>
+        <strong class="stat-value">@($"${Model.Revenue:0.00}")</strong>
+        <span class="stat-sub">@Model.ConfirmedCount confirmed orders</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Orders today</span>
+        <strong class="stat-value">@Model.OrdersToday</strong>
+        <span class="stat-sub">Placed since midnight</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Rejected</span>
+        <strong class="stat-value">@Model.RejectedCount</strong>
+        <span class="stat-sub">Stock restored automatically</span>
+    </div>
+</section>
+
+<nav class="admin-tabs" aria-label="Order status filter">
+    <a class="@(Model.Filter is null ? "active" : "")" asp-action="Index">All <span>@total</span></a>
+    <a class="@(Model.Filter == OrderStatus.Pending ? "active" : "")" asp-action="Index" asp-route-status="Pending">Pending <span>@Model.PendingCount</span></a>
+    <a class="@(Model.Filter == OrderStatus.Confirmed ? "active" : "")" asp-action="Index" asp-route-status="Confirmed">Confirmed <span>@Model.ConfirmedCount</span></a>
+    <a class="@(Model.Filter == OrderStatus.Rejected ? "active" : "")" asp-action="Index" asp-route-status="Rejected">Rejected <span>@Model.RejectedCount</span></a>
+</nav>
+
+<div class="admin-card">
+    @if (Model.Orders.Count == 0)
+    {
+        <div class="admin-empty">
+            <h3>No orders here</h3>
+            <p>@(Model.Filter is null ? "New customer orders will appear here as soon as they are placed." : $"There are no {Model.Filter.Value.ToString().ToLowerInvariant()} orders right now.")</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Order</th>
+                        <th>Customer</th>
+                        <th>Items</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model.Orders)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@order.OrderNumber</strong>
+                                <span class="cell-sub">@order.CreatedAt.ToLocalTime().ToString("MMM d, HH:mm")</span>
+                            </td>
+                            <td>
+                                @order.CustomerName
+                                <span class="cell-sub">@order.Email</span>
+                            </td>
+                            <td>@order.Items.Sum(i => i.Quantity)</td>
+                            <td><strong>@($"${order.Total:0.00}")</strong></td>
+                            <td><span class="pill @order.Status.ToString().ToLowerInvariant()">@order.Status</span></td>
+                            <td class="cell-action">
+                                <a class="btn-sm" asp-action="Order" asp-route-id="@order.Id">Review</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @await Html.PartialAsync("~/Views/Admin/_AdminPager.cshtml", new AdminPagerViewModel
+        {
+            Page = Model.Page,
+            PageSize = Model.PageSize,
+            TotalCount = Model.FilteredCount,
+            TotalPages = Model.TotalPages,
+            Action = "Index",
+            Controller = "Admin",
+            Status = Model.Filter,
+            ItemLabel = "orders"
+        })
+    }
+</div>

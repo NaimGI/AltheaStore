@@ -1,0 +1,94 @@
+@model CollectionViewModel
+@{
+    var isSearch = Model.Query.Length > 0;
+    ViewData["Title"] = isSearch ? $"Search: {Model.Query}" : Model.Title;
+    var sortOptions = new (string Value, string Label)[]
+    {
+        ("featured", "Featured"),
+        ("newest", "Newest"),
+        ("price-asc", "Price: low to high"),
+        ("price-desc", "Price: high to low"),
+        ("name", "Alphabetically, A–Z")
+    };
+    var total = Model.Products.Count;
+    var activeAll = !isSearch && (Model.Slug is "all-products" or "all" or "shop-all");
+    var activeBest = !isSearch && Model.Slug == "best-sellers";
+}
+
+<div class="collection-page">
+    <div class="collection-hero">
+        <div class="shell">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+                <a asp-controller="Home" asp-action="Index">Home</a>
+                <span>/</span>
+                <span>@(isSearch ? "Search" : Model.Title)</span>
+            </nav>
+            <span class="eyebrow">@(isSearch ? "SEARCH RESULTS" : "THE COLLECTION")</span>
+            <h1>@(isSearch ? $"Results for “{Model.Query}”" : Model.Title)</h1>
+            <p>@total product@(total == 1 ? "" : "s") @(isSearch ? "found" : "in this collection")</p>
+        </div>
+    </div>
+
+    <div class="shell collection-body">
+        <div class="collection-toolbar">
+            <nav class="filter-row" aria-label="Categories">
+                <a class="chip @(activeAll ? "active" : "")" asp-action="Index" asp-route-slug="all-products">All</a>
+                <a class="chip @(activeBest ? "active" : "")" asp-action="Index" asp-route-slug="best-sellers">Best Sellers</a>
+                @foreach (var category in Model.Categories)
+                {
+                    var categorySlug = category.ToLowerInvariant();
+                    var isActive = !isSearch && Model.Slug == categorySlug;
+                    <a class="chip @(isActive ? "active" : "")" asp-action="Index" asp-route-slug="@categorySlug">@category</a>
+                }
+            </nav>
+
+            <form method="get" class="sort-form" asp-action="Index" asp-route-slug="@Model.Slug">
+                @if (isSearch)
+                {
+                    <input type="hidden" name="q" value="@Model.Query" />
+                }
+                <label for="sort">Sort by</label>
+                <select id="sort" name="sort" data-auto-submit>
+                    @foreach (var option in sortOptions)
+                    {
+                        <option value="@option.Value" selected="@(Model.Sort == option.Value)">@option.Label</option>
+                    }
+                </select>
+            </form>
+        </div>
+
+        @if (isSearch)
+        {
+            <div class="search-summary">
+                <span>Showing results for <strong>“@Model.Query”</strong></span>
+                <a asp-action="Index" asp-route-slug="all-products">Clear search</a>
+            </div>
+        }
+
+        @if (total == 0)
+        {
+            <div class="empty-state empty-state--box">
+                <span class="eyebrow">NOTHING HERE YET</span>
+                <h2>@(isSearch ? "No products matched your search" : "No products in this collection")</h2>
+                <p>@(isSearch ? "Try a different keyword or browse the full catalogue." : "Try another category or browse all of our best sellers.")</p>
+                @if (isSearch)
+                {
+                    <a class="btn btn--rose" asp-action="Index" asp-route-slug="all-products">Browse all products</a>
+                }
+                else
+                {
+                    <a class="btn btn--rose" asp-action="Index" asp-route-slug="best-sellers">Shop best sellers</a>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="product-grid">
+                @foreach (var product in Model.Products)
+                {
+                    <partial name="_ProductCard" model="product" />
+                }
+            </div>
+        }
+    </div>
+</div>

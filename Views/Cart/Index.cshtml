@@ -1,0 +1,104 @@
+@model CartViewModel
+@{
+    ViewData["Title"] = "Your bag";
+    var progress = Model.Subtotal <= 0 ? 0 : Math.Min(100, (int)Math.Round(Model.Subtotal / StoreSettings.FreeShippingThreshold * 100));
+}
+
+<div class="shell page cart-page">
+    <header class="page-head page-head--left">
+        <span class="eyebrow">YOUR SELECTION</span>
+        <h1>Your bag</h1>
+        <p>@Model.Count item@(Model.Count == 1 ? "" : "s")</p>
+    </header>
+
+    @if (Model.Lines.Count == 0)
+    {
+        <div class="empty-state empty-state--box">
+            <span class="empty-state__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+                    <path d="M5.5 8.5h13l1 11.5h-15l1-11.5Z" stroke-linejoin="round" />
+                    <path d="M9 8.5V7a3 3 0 0 1 6 0v1.5" stroke-linecap="round" />
+                </svg>
+            </span>
+            <span class="eyebrow">EMPTY FOR NOW</span>
+            <h2>Your bag is empty</h2>
+            <p>Discover our most-loved barrier care and build your routine.</p>
+            <a class="btn btn--rose" asp-controller="Shop" asp-action="Index" asp-route-slug="best-sellers">Shop best sellers</a>
+        </div>
+    }
+    else
+    {
+        <div class="cart-layout">
+            <div class="cart-lines">
+                @foreach (var line in Model.Lines)
+                {
+                    <article class="cart-line">
+                        <a class="cart-line__media" asp-controller="Shop" asp-action="Details" asp-route-slug="@line.Product.Slug" aria-label="@line.Product.Name">
+                            <img src="@line.Product.ImageUrl" alt="@line.Product.Name" />
+                        </a>
+                        <div class="cart-line__info">
+                            <span class="cart-line__cat">@line.Product.Category</span>
+                            <h2><a asp-controller="Shop" asp-action="Details" asp-route-slug="@line.Product.Slug">@line.Product.Name</a></h2>
+                            <p class="cart-line__unit">@($"${line.Product.Price:0.00}") each</p>
+
+                            <div class="cart-line__controls">
+                                <form asp-action="Update" method="post" class="qty-form">
+                                    <input type="hidden" name="productId" value="@line.Product.Id" />
+                                    <div class="qty qty--sm" data-qty>
+                                        <button type="button" data-qty-minus aria-label="Decrease quantity">−</button>
+                                        <input type="number" name="quantity" value="@line.Quantity" min="0" max="20" data-cart-qty aria-label="Quantity for @line.Product.Name" />
+                                        <button type="button" data-qty-plus aria-label="Increase quantity">+</button>
+                                    </div>
+                                    <button class="link-btn" type="submit">Update</button>
+                                </form>
+                                <form asp-action="Remove" method="post">
+                                    <input type="hidden" name="productId" value="@line.Product.Id" />
+                                    <button class="link-btn link-btn--muted" type="submit">Remove</button>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="cart-line__total">@($"${line.LineTotal:0.00}")</div>
+                    </article>
+                }
+
+                <div class="cart-actions">
+                    <a class="link-arrow" asp-controller="Shop" asp-action="Index" asp-route-slug="all-products"><span aria-hidden="true">←</span> Continue shopping</a>
+                    <form asp-action="Clear" method="post">
+                        <button class="link-btn link-btn--muted" type="submit">Clear bag</button>
+                    </form>
+                </div>
+            </div>
+
+            <aside class="summary-card">
+                <h2>Order summary</h2>
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <strong>@($"${Model.Subtotal:0.00}")</strong>
+                </div>
+                <div class="summary-row">
+                    <span>Shipping</span>
+                    <strong>@(Model.Shipping == 0 ? "Free" : $"${Model.Shipping:0.00}")</strong>
+                </div>
+
+                @if (Model.FreeShippingRemaining > 0)
+                {
+                    <div class="ship-progress">
+                        <div class="bar"><span style="width:@(progress)%"></span></div>
+                        <p>You're @($"${Model.FreeShippingRemaining:0.00}") away from free shipping.</p>
+                    </div>
+                }
+                else
+                {
+                    <p class="ship-free">✓ Free shipping unlocked</p>
+                }
+
+                <div class="summary-total">
+                    <span>Total</span>
+                    <strong>@($"${Model.Total:0.00}")</strong>
+                </div>
+                <a class="btn btn--rose btn--block" asp-controller="Checkout" asp-action="Index">Checkout</a>
+                <p class="summary-note">Cash on delivery · Secure &amp; simple</p>
+            </aside>
+        </div>
+    }
+</div>
